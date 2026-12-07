@@ -1,0 +1,8 @@
+{{define "home"}}{{template "header" .}}
+<h1>Articles</h1>
+{{if .Articles}}
+  {{range .Articles}}{{template "articlecard" .}}{{end}}
+{{else}}
+  <p>No articles yet.</p>
+{{end}}
+{{template "footer" .}}{{end}}

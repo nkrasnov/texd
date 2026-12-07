@@ -1,0 +1,10 @@
+{{define "categories"}}{{template "header" .}}
+<h1>{{.Title}}</h1>
+{{if .Categories}}
+<ul class="cat-list">
+  {{range .Categories}}<li><a href="{{.URL}}">{{.Name}}</a></li>{{end}}
+</ul>
+{{else}}
+<p>No categories yet.</p>
+{{end}}
+{{template "footer" .}}{{end}}

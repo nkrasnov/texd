@@ -1,0 +1,11 @@
+{{define "about"}}{{template "header" .}}
+<article>
+  <h1>{{.Title}}</h1>
+  {{.Body}}
+  {{if .Contacts}}
+  <ul class="contacts">
+    {{range .Contacts}}<li><a href="{{.URL}}" rel="me">{{.Label}}</a></li>{{end}}
+  </ul>
+  {{end}}
+</article>
+{{template "footer" .}}{{end}}

@@ -1,0 +1,26 @@
+# Build output
+/texd
+/texd.exe
+/dist/
+
+# Runtime data (SQLite DB, uploaded assets, TLS certs)
+/data/
+
+# Node dependencies
+node_modules/
+
+# Go caches (build, module, checksum) — kept local, out of the repo
+.gocache/
+.gopath/
+
+# Frontend tool caches
+.npm-cache/
+.tmp/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+*.log
+SPEC.md
+AGENTS.md
