@@ -24,14 +24,15 @@ node_modules/
 .idea/
 .DS_Store
 *.log
-/spec
+
 
 # Deploys
 .dockerignore
 .github/
 docker-compose.yml
 Dockerfile
+DEPLOY.md
 /deploy
 
 # Local docs/notes (not published)
-DEPLOY.md
+/spec
