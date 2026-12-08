@@ -9,8 +9,8 @@ import (
 const defaultVisitLimit = 1000
 
 func (s *Store) CreateVisit(v storage.Visit) error {
-	_, err := s.db.Exec(`INSERT INTO visits (ip, path, referrer, created_at) VALUES (?, ?, ?, ?)`,
-		v.IP, v.Path, v.Referrer, formatTime(v.CreatedAt))
+	_, err := s.db.Exec(`INSERT INTO visits (ip, path, referrer, user_agent, created_at) VALUES (?, ?, ?, ?, ?)`,
+		v.IP, v.Path, v.Referrer, v.UserAgent, formatTime(v.CreatedAt))
 	return err
 }
 
@@ -20,7 +20,7 @@ func (s *Store) ListVisits(f storage.VisitFilter) ([]storage.Visit, error) {
 		limit = defaultVisitLimit
 	}
 
-	q := `SELECT id, ip, path, referrer, created_at FROM visits`
+	q := `SELECT id, ip, path, referrer, user_agent, created_at FROM visits`
 	var conds []string
 	var args []any
 	if f.IP != "" {
@@ -51,7 +51,7 @@ func (s *Store) ListVisits(f storage.VisitFilter) ([]storage.Visit, error) {
 	for rows.Next() {
 		var v storage.Visit
 		var createdAt string
-		if err := rows.Scan(&v.ID, &v.IP, &v.Path, &v.Referrer, &createdAt); err != nil {
+		if err := rows.Scan(&v.ID, &v.IP, &v.Path, &v.Referrer, &v.UserAgent, &createdAt); err != nil {
 			return nil, err
 		}
 		if v.CreatedAt, err = parseTime(createdAt); err != nil {

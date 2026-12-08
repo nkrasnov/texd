@@ -285,7 +285,7 @@ func TestVisitTracking(t *testing.T) {
 	s := newTestStore(t)
 	now := time.Now().UTC()
 
-	if err := s.CreateVisit(storage.Visit{IP: "1.2.3.4", Path: "/", Referrer: "https://google.com", CreatedAt: now}); err != nil {
+	if err := s.CreateVisit(storage.Visit{IP: "1.2.3.4", Path: "/", Referrer: "https://google.com", UserAgent: "Mozilla/5.0", CreatedAt: now}); err != nil {
 		t.Fatalf("CreateVisit: %v", err)
 	}
 	if err := s.CreateVisit(storage.Visit{IP: "5.6.7.8", Path: "/about", Referrer: "", CreatedAt: now.Add(time.Hour)}); err != nil {
@@ -298,8 +298,8 @@ func TestVisitTracking(t *testing.T) {
 	}
 
 	byIP, _ := s.ListVisits(storage.VisitFilter{IP: "1.2.3"})
-	if len(byIP) != 1 || byIP[0].IP != "1.2.3.4" {
-		t.Errorf("IP filter = %+v, want 1 visit from 1.2.3.4", byIP)
+	if len(byIP) != 1 || byIP[0].IP != "1.2.3.4" || byIP[0].UserAgent != "Mozilla/5.0" {
+		t.Errorf("IP filter = %+v, want 1 visit from 1.2.3.4 with UA", byIP)
 	}
 
 	from := now.Add(30 * time.Minute)

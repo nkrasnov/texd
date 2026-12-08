@@ -10,7 +10,7 @@
     <div class="visits-wrap">
       <table class="visits">
         <thead>
-          <tr><th>#</th><th>IP</th><th>Page</th><th>Referrer</th><th>Timestamp</th></tr>
+          <tr><th>#</th><th>IP</th><th>Page</th><th>Referrer</th><th>User Agent</th><th>Timestamp</th></tr>
         </thead>
         <tbody>
           <tr v-for="v in visits" :key="v.id">
@@ -18,9 +18,10 @@
             <td class="mono">{{ v.ip }}</td>
             <td class="mono">{{ v.path }}</td>
             <td class="mono">{{ v.referrer || '—' }}</td>
+            <td class="mono">{{ v.user_agent || '—' }}</td>
             <td>{{ fmt(v.created_at) }}</td>
           </tr>
-          <tr v-if="!visits || !visits.length"><td colspan="5" class="empty">No visits recorded.</td></tr>
+          <tr v-if="!visits || !visits.length"><td colspan="6" class="empty">No visits recorded.</td></tr>
         </tbody>
       </table>
     </div>

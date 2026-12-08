@@ -69,4 +69,7 @@ var migrations = []migration{
 		);`,
 		`CREATE INDEX idx_visits_created_at ON visits (created_at);`,
 	}},
+	{version: 4, statements: []string{
+		`ALTER TABLE visits ADD COLUMN user_agent TEXT NOT NULL DEFAULT '';`,
+	}},
 }

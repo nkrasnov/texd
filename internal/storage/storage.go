@@ -85,6 +85,7 @@ type Visit struct {
 	IP        string    `json:"ip"`
 	Path      string    `json:"path"`
 	Referrer  string    `json:"referrer"`
+	UserAgent string    `json:"user_agent"`
 	CreatedAt time.Time `json:"created_at"`
 }
 

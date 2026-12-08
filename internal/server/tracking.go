@@ -23,10 +23,15 @@ func (s *Server) recordVisit(r *http.Request) {
 	if len(referrer) > 1024 {
 		referrer = referrer[:1024]
 	}
+	userAgent := r.UserAgent()
+	if len(userAgent) > 512 {
+		userAgent = userAgent[:512]
+	}
 	v := storage.Visit{
 		IP:        clientIP(r),
 		Path:      r.URL.Path,
 		Referrer:  referrer,
+		UserAgent: userAgent,
 		CreatedAt: time.Now().UTC(),
 	}
 	if err := s.store.CreateVisit(v); err != nil {
