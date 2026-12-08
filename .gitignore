@@ -28,7 +28,7 @@ node_modules/
 
 # Deploys
 .dockerignore
-.github
+.github/
 docker-compose.yml
 Dockerfile
 /deploy
