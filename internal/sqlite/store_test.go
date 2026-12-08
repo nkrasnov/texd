@@ -280,3 +280,32 @@ func TestReopenAppliesMigrationsOnce(t *testing.T) {
 	}
 	s2.Close()
 }
+
+func TestVisitTracking(t *testing.T) {
+	s := newTestStore(t)
+	now := time.Now().UTC()
+
+	if err := s.CreateVisit(storage.Visit{IP: "1.2.3.4", Path: "/", Referrer: "https://google.com", CreatedAt: now}); err != nil {
+		t.Fatalf("CreateVisit: %v", err)
+	}
+	if err := s.CreateVisit(storage.Visit{IP: "5.6.7.8", Path: "/about", Referrer: "", CreatedAt: now.Add(time.Hour)}); err != nil {
+		t.Fatalf("CreateVisit: %v", err)
+	}
+
+	all, err := s.ListVisits(storage.VisitFilter{})
+	if err != nil || len(all) != 2 {
+		t.Fatalf("ListVisits(all) = (%d, %v), want 2", len(all), err)
+	}
+
+	byIP, _ := s.ListVisits(storage.VisitFilter{IP: "1.2.3"})
+	if len(byIP) != 1 || byIP[0].IP != "1.2.3.4" {
+		t.Errorf("IP filter = %+v, want 1 visit from 1.2.3.4", byIP)
+	}
+
+	from := now.Add(30 * time.Minute)
+	to := now.Add(90 * time.Minute)
+	byTime, _ := s.ListVisits(storage.VisitFilter{From: &from, To: &to})
+	if len(byTime) != 1 || byTime[0].IP != "5.6.7.8" {
+		t.Errorf("time filter = %+v, want the visit at +1h", byTime)
+	}
+}

@@ -8,6 +8,7 @@ const routes = [
   { path: '/articles/:id', component: () => import('./views/ArticleEditorView.vue') },
   { path: '/categories', component: () => import('./views/CategoriesView.vue') },
   { path: '/tags', component: () => import('./views/TagsView.vue') },
+  { path: '/visitors', component: () => import('./views/VisitorsView.vue') },
   { path: '/settings', component: () => import('./views/SettingsView.vue') },
   { path: '/profile', component: () => import('./views/ProfileView.vue') },
 ]

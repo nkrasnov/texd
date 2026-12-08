@@ -59,4 +59,14 @@ var migrations = []migration{
 	{version: 2, statements: []string{
 		`ALTER TABLE sessions ADD COLUMN csrf_token TEXT NOT NULL DEFAULT '';`,
 	}},
+	{version: 3, statements: []string{
+		`CREATE TABLE visits (
+			id         INTEGER PRIMARY KEY,
+			ip         TEXT NOT NULL,
+			path       TEXT NOT NULL,
+			referrer   TEXT NOT NULL,
+			created_at TEXT NOT NULL
+		);`,
+		`CREATE INDEX idx_visits_created_at ON visits (created_at);`,
+	}},
 }

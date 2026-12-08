@@ -168,3 +168,19 @@ func TestHealthz(t *testing.T) {
 		t.Errorf("healthz body = %s", rr.Body.String())
 	}
 }
+
+func TestTrackingRecordsVisits(t *testing.T) {
+	h, store := newTestServer(t)
+
+	if rr := get(t, h, "/"); rr.Code != http.StatusOK {
+		t.Fatalf("status = %d", rr.Code)
+	}
+
+	visits, err := store.ListVisits(storage.VisitFilter{})
+	if err != nil {
+		t.Fatalf("ListVisits: %v", err)
+	}
+	if len(visits) != 1 || visits[0].Path != "/" {
+		t.Errorf("visits = %+v, want exactly one visit to /", visits)
+	}
+}

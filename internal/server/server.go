@@ -56,12 +56,12 @@ func New(cfg Config) *Server {
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("GET /{$}", s.handleHome)
-	mux.HandleFunc("GET /categories", s.handleCategories)
-	mux.HandleFunc("GET /about", s.handleAbout)
-	mux.HandleFunc("GET /category/{slug}", s.handleCategory)
-	mux.HandleFunc("GET /tag/{slug}", s.handleTag)
-	mux.HandleFunc("GET /{slug}", s.handleSlug)
+	mux.HandleFunc("GET /{$}", s.track(s.handleHome))
+	mux.HandleFunc("GET /categories", s.track(s.handleCategories))
+	mux.HandleFunc("GET /about", s.track(s.handleAbout))
+	mux.HandleFunc("GET /category/{slug}", s.track(s.handleCategory))
+	mux.HandleFunc("GET /tag/{slug}", s.track(s.handleTag))
+	mux.HandleFunc("GET /{slug}", s.track(s.handleSlug))
 	mux.HandleFunc("GET /feed.xml", s.handleFeed)
 	mux.HandleFunc("GET /healthz", s.handleHealthz)
 

@@ -6,6 +6,7 @@
         <router-link to="/articles">Articles</router-link>
         <router-link to="/categories">Categories</router-link>
         <router-link to="/tags">Tags</router-link>
+        <router-link to="/visitors">Visitors</router-link>
         <router-link to="/settings">Settings</router-link>
         <router-link to="/profile">Profile</router-link>
       </nav>

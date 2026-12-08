@@ -79,6 +79,23 @@ type ArticleFilter struct {
 	TagID      *int64
 }
 
+// Visit is one recorded page view.
+type Visit struct {
+	ID        int64     `json:"id"`
+	IP        string    `json:"ip"`
+	Path      string    `json:"path"`
+	Referrer  string    `json:"referrer"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+// VisitFilter narrows ListVisits.
+type VisitFilter struct {
+	IP    string     // substring match; empty = all
+	From  *time.Time // inclusive lower bound on CreatedAt
+	To    *time.Time // exclusive upper bound on CreatedAt
+	Limit int        // max rows to return; 0 = default
+}
+
 // Store is the persistence interface used by the rest of texd.
 type Store interface {
 	// Admin
@@ -119,6 +136,10 @@ type Store interface {
 	// Settings
 	GetSetting(key string) (string, error)
 	SetSetting(key, value string) error
+
+	// Visits
+	CreateVisit(v Visit) error
+	ListVisits(f VisitFilter) ([]Visit, error)
 
 	Close() error
 }

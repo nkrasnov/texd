@@ -84,6 +84,9 @@ func (h *Handler) Register(mux *http.ServeMux) {
 
 	// Assets
 	h.route(mux, "POST /api/assets", h.handleUpload, true)
+
+	// Visits
+	h.route(mux, "GET /api/visits", h.handleListVisits, false)
 }
 
 // route registers handler wrapped with auth (and CSRF for writes).
