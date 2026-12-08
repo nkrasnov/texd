@@ -32,7 +32,7 @@ func (s *Store) ListCategories() ([]storage.Category, error) {
 	}
 	defer rows.Close()
 
-	var cats []storage.Category
+	cats := []storage.Category{}
 	for rows.Next() {
 		var c storage.Category
 		if err := scanCategory(rows, &c); err != nil {
@@ -140,7 +140,7 @@ func (s *Store) ListTags() ([]storage.Tag, error) {
 	}
 	defer rows.Close()
 
-	var tags []storage.Tag
+	tags := []storage.Tag{}
 	for rows.Next() {
 		var t storage.Tag
 		if err := scanTag(rows, &t); err != nil {

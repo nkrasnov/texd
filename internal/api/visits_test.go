@@ -34,3 +34,17 @@ func TestListVisitsAPI(t *testing.T) {
 		t.Errorf("ip filter failed: %s", rr.Body.String())
 	}
 }
+
+func TestListVisitsEmptyReturnsArray(t *testing.T) {
+	mux, store := newTestMux(t)
+	createAdmin(t, store, "pw")
+	cookie, _ := login(t, mux, "pw")
+
+	rr := doJSON(t, mux, http.MethodGet, "/api/visits", nil, map[string]string{"Cookie": sessionCookieName + "=" + cookie})
+	if rr.Code != http.StatusOK {
+		t.Fatalf("status = %d", rr.Code)
+	}
+	if got := strings.TrimSpace(rr.Body.String()); !strings.HasPrefix(got, "[") {
+		t.Errorf("empty list should be a JSON array, got: %s", got)
+	}
+}

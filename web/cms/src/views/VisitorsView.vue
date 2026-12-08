@@ -20,7 +20,7 @@
             <td class="mono">{{ v.referrer || '—' }}</td>
             <td>{{ fmt(v.created_at) }}</td>
           </tr>
-          <tr v-if="!visits.length"><td colspan="5" class="empty">No visits recorded.</td></tr>
+          <tr v-if="!visits || !visits.length"><td colspan="5" class="empty">No visits recorded.</td></tr>
         </tbody>
       </table>
     </div>

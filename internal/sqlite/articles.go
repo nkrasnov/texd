@@ -83,7 +83,7 @@ func (s *Store) ListArticles(f storage.ArticleFilter) ([]storage.Article, error)
 	}
 	defer rows.Close()
 
-	var articles []storage.Article
+	articles := []storage.Article{}
 	for rows.Next() {
 		var a storage.Article
 		if err := scanArticle(rows, &a); err != nil {

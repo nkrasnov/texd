@@ -47,7 +47,7 @@ func (s *Store) ListVisits(f storage.VisitFilter) ([]storage.Visit, error) {
 	}
 	defer rows.Close()
 
-	var visits []storage.Visit
+	visits := []storage.Visit{}
 	for rows.Next() {
 		var v storage.Visit
 		var createdAt string
