@@ -31,7 +31,7 @@ node_modules/
 .github/
 docker-compose.yml
 Dockerfile
-deploy/
+/deploy
 
 # Local docs/notes (not published)
 DEPLOY.md
