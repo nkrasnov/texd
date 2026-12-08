@@ -1,17 +1,19 @@
-# Build output
+# Build output — the texd binary, wherever `go build` places it
 /texd
 /texd.exe
-/dist/
+/cmd/texd/texd
+/cmd/texd/texd.exe
 
-# Runtime data (SQLite DB, uploaded assets, TLS certs)
-/data/
+# Runtime data — SQLite DB, uploaded assets, TLS certs (any `data/` dir)
+data/
 
 # Node dependencies
 node_modules/
 
-# Go caches (build, module, checksum) — kept local, out of the repo
+# Go caches (build, module, checksum)
 .gocache/
 .gopath/
+.gomodcache/
 
 # Frontend tool caches
 .npm-cache/
@@ -22,5 +24,14 @@ node_modules/
 .idea/
 .DS_Store
 *.log
+
+# Deploys
+.dockerignore
+docker-compose.yml
+Dockerfile
+/deploy
+
+# Local docs/notes (not published)
 SPEC.md
 AGENTS.md
+DEPLOY.md

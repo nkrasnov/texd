@@ -1,0 +1,28 @@
+# texd — docker compose
+#
+# Default below runs texd with Let's Encrypt autocert directly on ports 80/443
+# (no reverse proxy). Edit TEXD_DOMAIN before `docker compose up -d`.
+#
+# To run behind a reverse proxy instead, use:
+#   ports:      ["8080:8080"]
+#   environment:
+#     TEXD_ADDR: ":8080"
+#     TEXD_TLS: "off"
+#     TEXD_DATA_DIR: /data
+
+services:
+  texd:
+    image: ghcr.io/nkrasnov/texd:latest
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      TEXD_TLS: autocert
+      TEXD_DOMAIN: https://example.com   # <-- REQUIRED: change to your domain
+      TEXD_DATA_DIR: /data
+      TEXD_CERT_DIR: /data/certs
+    volumes:
+      # The container runs as uid 65532; create the dir first:
+      #   mkdir -p data && chown 65532:65532 data
+      - ./data:/data

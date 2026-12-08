@@ -4,6 +4,7 @@ package server
 
 import (
 	"bytes"
+	"fmt"
 	"html/template"
 	"log"
 	"net/http"
@@ -26,6 +27,7 @@ type Config struct {
 	API       *api.Handler
 	AssetsDir string
 	Domain    string // canonical base URL, e.g. "https://example.com"
+	Version   string // build version, reported by /healthz
 }
 
 // Server holds the dependencies shared by all HTTP handlers.
@@ -35,6 +37,7 @@ type Server struct {
 	api       *api.Handler
 	assetsDir string
 	domain    string
+	version   string
 }
 
 // New returns a Server.
@@ -45,6 +48,7 @@ func New(cfg Config) *Server {
 		api:       cfg.API,
 		assetsDir: cfg.AssetsDir,
 		domain:    cfg.Domain,
+		version:   cfg.Version,
 	}
 }
 
@@ -59,6 +63,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /tag/{slug}", s.handleTag)
 	mux.HandleFunc("GET /{slug}", s.handleSlug)
 	mux.HandleFunc("GET /feed.xml", s.handleFeed)
+	mux.HandleFunc("GET /healthz", s.handleHealthz)
 
 	mux.HandleFunc("GET /cms", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/cms/", http.StatusFound)
@@ -291,6 +296,11 @@ func (s *Server) renderStatus(w http.ResponseWriter, status int, name string, da
 func (s *Server) serverError(w http.ResponseWriter, err error) {
 	log.Printf("texd: %v", err)
 	http.Error(w, "internal server error", http.StatusInternalServerError)
+}
+
+func (s *Server) handleHealthz(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	_, _ = fmt.Fprintf(w, `{"status":"ok","version":"%s"}`, s.version)
 }
 
 func (s *Server) notFound(w http.ResponseWriter) {

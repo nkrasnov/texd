@@ -113,3 +113,31 @@ func TestParseRejectsPositionalArg(t *testing.T) {
 		t.Fatal("expected error for positional argument, got nil")
 	}
 }
+
+func TestEnvOverridesDefaults(t *testing.T) {
+	t.Setenv("TEXD_ADDR", ":9999")
+	t.Setenv("TEXD_DATA_DIR", "/env/data")
+
+	cfg, err := Parse(nil)
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	if cfg.Addr != ":9999" {
+		t.Errorf("Addr = %q, want %q (from env)", cfg.Addr, ":9999")
+	}
+	if cfg.DataDir != "/env/data" {
+		t.Errorf("DataDir = %q, want %q (from env)", cfg.DataDir, "/env/data")
+	}
+}
+
+func TestFlagBeatsEnv(t *testing.T) {
+	t.Setenv("TEXD_ADDR", ":9999")
+
+	cfg, err := Parse([]string{"-addr", ":1111"})
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	if cfg.Addr != ":1111" {
+		t.Errorf("Addr = %q, want %q (flag should beat env)", cfg.Addr, ":1111")
+	}
+}

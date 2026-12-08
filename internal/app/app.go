@@ -60,6 +60,7 @@ func Run(cfg config.Config) error {
 		API:       apiHandler,
 		AssetsDir: assetsDir,
 		Domain:    cfg.Domain,
+		Version:   Version,
 	})
 
 	log.Printf("texd: serving (addr=%s tls=%s domain=%q data-dir=%s)", cfg.Addr, cfg.TLS, cfg.Domain, cfg.DataDir)

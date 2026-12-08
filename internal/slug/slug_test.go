@@ -32,7 +32,7 @@ func TestValid(t *testing.T) {
 }
 
 func TestReserved(t *testing.T) {
-	for _, s := range []string{"cms", "api", "category", "categories", "tag", "assets", "feed", "about"} {
+	for _, s := range []string{"cms", "api", "category", "categories", "tag", "assets", "feed", "about", "healthz"} {
 		if !Reserved(s) {
 			t.Errorf("Reserved(%q) = false, want true", s)
 		}

@@ -27,7 +27,7 @@ func newTestServer(t *testing.T) (http.Handler, storage.Store) {
 	}
 
 	apiHandler := api.New(api.Config{Store: store})
-	return New(Config{Store: store, Renderer: renderer, API: apiHandler}).Handler(), store
+	return New(Config{Store: store, Renderer: renderer, API: apiHandler, Version: "test"}).Handler(), store
 }
 
 func get(t *testing.T, h http.Handler, path string) *httptest.ResponseRecorder {
@@ -155,5 +155,16 @@ func TestHomeSnippetHighlightsCode(t *testing.T) {
 	}
 	if !strings.Contains(html, "func") || !strings.Contains(html, "main") {
 		t.Error("snippet should include the code content")
+	}
+}
+
+func TestHealthz(t *testing.T) {
+	h, _ := newTestServer(t)
+	rr := get(t, h, "/healthz")
+	if rr.Code != http.StatusOK {
+		t.Fatalf("status = %d", rr.Code)
+	}
+	if !strings.Contains(rr.Body.String(), `"status":"ok"`) || !strings.Contains(rr.Body.String(), `"version":"test"`) {
+		t.Errorf("healthz body = %s", rr.Body.String())
 	}
 }

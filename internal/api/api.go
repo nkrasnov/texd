@@ -24,10 +24,14 @@ type Handler struct {
 
 // Config configures the API Handler.
 type Config struct {
-	Store  storage.Store
-	Secure bool // set the Secure flag on the session cookie (TLS on)
+	Store storage.Store
+
+	// set the Secure flag on the session cookie (TLS on)
+	Secure bool
+
 	// SessionTTL defaults to 30 days when left at zero.
 	SessionTTL time.Duration
+
 	// AssetsDir is where uploaded images are stored.
 	AssetsDir string
 }

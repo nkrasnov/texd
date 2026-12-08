@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/url"
+	"os"
 	"path/filepath"
 )
 
@@ -65,6 +66,16 @@ func Parse(args []string) (Config, error) {
 		return Config{}, fmt.Errorf("unexpected argument %q", fs.Arg(0))
 	}
 
+	// Environment variables override only flags that were not set explicitly,
+	// so precedence is: command-line flag > environment variable > default.
+	set := map[string]bool{}
+	fs.Visit(func(f *flag.Flag) { set[f.Name] = true })
+	applyEnv(&cfg.Addr, "TEXD_ADDR", set["addr"])
+	applyEnv(&cfg.Domain, "TEXD_DOMAIN", set["domain"])
+	applyEnv(&cfg.TLS, "TEXD_TLS", set["tls"])
+	applyEnv(&cfg.CertDir, "TEXD_CERT_DIR", set["cert-dir"])
+	applyEnv(&cfg.DataDir, "TEXD_DATA_DIR", set["data-dir"])
+
 	// CertDir defaults to a directory inside DataDir unless set explicitly.
 	if cfg.CertDir == "" {
 		cfg.CertDir = filepath.Join(cfg.DataDir, "certs")
@@ -74,6 +85,17 @@ func Parse(args []string) (Config, error) {
 		return Config{}, err
 	}
 	return cfg, nil
+}
+
+// applyEnv sets dst to the value of the named environment variable when the
+// corresponding flag was not set explicitly.
+func applyEnv(dst *string, name string, flagSet bool) {
+	if flagSet {
+		return
+	}
+	if v, ok := os.LookupEnv(name); ok {
+		*dst = v
+	}
 }
 
 // Validate reports the first problem in c, or nil if c is usable.

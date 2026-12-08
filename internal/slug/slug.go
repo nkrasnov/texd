@@ -42,7 +42,7 @@ func Valid(s string) bool {
 // Reserved reports whether s collides with a texd route prefix.
 func Reserved(s string) bool {
 	switch s {
-	case "cms", "api", "category", "categories", "tag", "assets", "feed", "feed.xml", "about":
+	case "cms", "api", "category", "categories", "tag", "assets", "feed", "feed.xml", "about", "healthz":
 		return true
 	}
 	return false
