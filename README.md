@@ -6,10 +6,12 @@ an article, hit publish — it's live.
 ## Features
 
 - Single static Go binary — no external runtime dependencies.
-- Server-rendered HTML for readers; a minimal Vue SPA for the admin.
+- Server-rendered HTML for readers; a minimal vanilla HTML/CSS/JS admin interface (no framework).
 - SQLite storage (pure-Go driver, no CGO), WAL mode.
 - Markdown with code syntax highlighting (goldmark + chroma).
-- Drafts, publish/unpublish, categories, tags, and static pages.
+- Drafts, publish/unpublish, categories, and tags.
+- Visitor tracking (IP, page, referrer, user agent) with a filterable analytics view.
+- An About page with contact links, editable from the CMS profile.
 - RSS feed at `/feed.xml`.
 - Image upload, served from `/assets`.
 - CMS at `/cms`, protected by password (argon2id), sessions, CSRF, rate limiting.
@@ -55,7 +57,7 @@ proxy.
 
 Requires Go 1.26+ (the pure-Go SQLite driver) and, for frontend changes, Node 18+.
 
-The built Vue CMS is committed in `internal/cmsui/dist`, so `go build` works out
+The built CMS (vanilla HTML/CSS/JS) is committed in `internal/cmsui/dist`, so `go build` works out
 of the box. To rebuild it after frontend changes:
 
 ```sh
@@ -70,12 +72,15 @@ npm run build   # outputs to internal/cmsui/dist
 go test ./...
 ```
 
-Frontend dev server (proxy `/api` to a running texd on :8080):
+Frontend dev server (Vite, serves the frontend only):
 
 ```sh
 cd web/cms
 npm run dev
 ```
+
+For a full local stack, run `./texd` — the binary serves the API and the
+embedded CMS on `:8080`.
 
 ## License
 

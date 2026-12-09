@@ -1,20 +1,20 @@
-import { csrf, username } from './store'
+import { getCSRF, setCSRF, setUsername } from './store.js'
 
-export async function api(path: string, options: RequestInit = {}): Promise<any> {
-  const headers: Record<string, string> = { ...(options.headers as Record<string, string> | undefined) }
+export async function api(path, options = {}) {
+  const headers = { ...(options.headers || {}) }
   const method = options.method || 'GET'
-  if (method !== 'GET' && csrf.value) {
-    headers['X-CSRF-Token'] = csrf.value
+  if (method !== 'GET' && getCSRF()) {
+    headers['X-CSRF-Token'] = getCSRF()
   }
   if (options.body != null) {
     headers['Content-Type'] = 'application/json'
   }
   const res = await fetch(path, { ...options, method, headers, credentials: 'same-origin' })
   if (res.status === 401) {
-    username.value = ''
-    csrf.value = ''
-    if (!window.location.hash.includes('/login')) {
-      window.location.hash = '#/login'
+    setUsername('')
+    setCSRF('')
+    if (!location.hash.includes('/login')) {
+      location.hash = '#/login'
     }
     throw new Error('unauthorized')
   }
@@ -29,20 +29,21 @@ export async function api(path: string, options: RequestInit = {}): Promise<any>
 export async function bootstrap() {
   try {
     const me = await api('/api/me')
-    csrf.value = me.csrf_token
-    username.value = me.username
+    setCSRF(me.csrf_token)
+    setUsername(me.username)
+    return true
   } catch {
-    /* not authenticated */
+    return false
   }
 }
 
-export async function login(usernameInput: string, password: string) {
+export async function login(usernameInput, password) {
   const data = await api('/api/login', {
     method: 'POST',
     body: JSON.stringify({ username: usernameInput, password }),
   })
-  csrf.value = data.csrf_token
-  username.value = data.username
+  setCSRF(data.csrf_token)
+  setUsername(data.username)
 }
 
 export async function logout() {
@@ -51,7 +52,7 @@ export async function logout() {
   } catch {
     /* ignore */
   }
-  username.value = ''
-  csrf.value = ''
-  window.location.hash = '#/login'
+  setUsername('')
+  setCSRF('')
+  location.hash = '#/login'
 }

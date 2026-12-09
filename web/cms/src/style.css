@@ -23,7 +23,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
 .layout { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
-aside { background: var(--panel); border-right: 1px solid var(--border); padding: 1.25rem 0.9rem; display: flex; flex-direction: column; gap: 1.5rem; }
+aside { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--panel); border-right: 1px solid var(--border); padding: 1.25rem 0.9rem; display: flex; flex-direction: column; gap: 1.5rem; }
 .brand { font-weight: 700; font-size: 1.25rem; padding: 0 0.6rem; }
 nav { display: flex; flex-direction: column; gap: 0.25rem; }
 nav a { display: block; padding: 0.55rem 0.75rem; border-radius: 6px; color: var(--muted); text-decoration: none; }
