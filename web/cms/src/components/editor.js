@@ -28,7 +28,11 @@ export function createEditor(parent, initialValue, onChange) {
       basicSetup,
       markdown({ base: markdownLanguage }),
       EditorView.updateListener.of((u) => {
-        if (u.docChanged) onChange(u.state.doc.toString())
+        if (u.docChanged) {
+          const md = u.state.doc.toString()
+          onChange(md)
+          render(md)
+        }
       }),
     ],
   })

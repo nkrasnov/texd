@@ -102,7 +102,7 @@ https://github.com/highlightjs/highlight.js/issues/2277`),Z=A,V=D),F===void 0&&(
     <div class="editor">
       <div class="editor-pane"><div class="cm-host"></div></div>
       <div class="editor-pane preview"></div>
-    </div>`;const n=i.querySelector(".cm-host"),r=i.querySelector(".preview");function a(o){const l=document.createElement("div");l.innerHTML=_e.parse(o),l.querySelectorAll("pre code").forEach(c=>nQ.highlightElement(c)),r.innerHTML=l.innerHTML}const s=new U({parent:n,doc:e,extensions:[Pw,VM({base:yr}),U.updateListener.of(o=>{o.docChanged&&t(o.state.doc.toString())})]});return a(e),{destroy(){s.destroy()}}}async function cE(i,e){const t=e.id||"";i.innerHTML=`
+    </div>`;const n=i.querySelector(".cm-host"),r=i.querySelector(".preview");function a(o){const l=document.createElement("div");l.innerHTML=_e.parse(o),l.querySelectorAll("pre code").forEach(c=>nQ.highlightElement(c)),r.innerHTML=l.innerHTML}const s=new U({parent:n,doc:e,extensions:[Pw,VM({base:yr}),U.updateListener.of(o=>{if(o.docChanged){const l=o.state.doc.toString();t(l),a(l)}})]});return a(e),{destroy(){s.destroy()}}}async function cE(i,e){const t=e.id||"";i.innerHTML=`
     <div class="page">
       <div class="bar">
         <a href="#/articles">← Back</a>
