@@ -178,7 +178,7 @@ func (s *Server) toListItems(articles []storage.Article) []listItem {
 			Title:   a.Title,
 			URL:     "/" + a.Slug,
 			Date:    formatDate(a.PublishedAt),
-			Snippet: s.snippet(a.BodyMarkdown),
+			Snippet: s.listBody(a),
 		}
 		if a.Category != nil {
 			item.Category = a.Category.Name
@@ -230,6 +230,17 @@ func (s *Server) snippet(md string) template.HTML {
 	}
 
 	return template.HTML(truncateWords(textOf(rendered), 500))
+}
+
+// listBody returns the HTML for an article's card: the author-written preview
+// when present, otherwise an auto-generated snippet from the body.
+func (s *Server) listBody(a storage.Article) template.HTML {
+	if strings.TrimSpace(a.PreviewMarkdown) != "" {
+		if rendered, err := s.renderer.Markdown(a.PreviewMarkdown); err == nil {
+			return template.HTML(rendered)
+		}
+	}
+	return s.snippet(a.BodyMarkdown)
 }
 
 // textOf strips HTML tags and collapses whitespace, keeping entities intact.

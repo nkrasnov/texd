@@ -45,3 +45,24 @@ export function createEditor(parent, initialValue, onChange) {
     },
   }
 }
+
+export function createSimpleEditor(parent, initialValue, onChange) {
+  parent.innerHTML = `<div class="cm-host"></div>`
+  const host = parent.querySelector('.cm-host')
+  const view = new EditorView({
+    parent: host,
+    doc: initialValue,
+    extensions: [
+      basicSetup,
+      markdown({ base: markdownLanguage }),
+      EditorView.updateListener.of((u) => {
+        if (u.docChanged) onChange(u.state.doc.toString())
+      }),
+    ],
+  })
+  return {
+    destroy() {
+      view.destroy()
+    },
+  }
+}

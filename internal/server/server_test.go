@@ -158,6 +158,27 @@ func TestHomeSnippetHighlightsCode(t *testing.T) {
 	}
 }
 
+func TestHomeShowsPreview(t *testing.T) {
+	h, store := newTestServer(t)
+	if _, err := store.CreateArticle(storage.Article{
+		Slug: "p", Title: "Post", BodyMarkdown: "full body text", PreviewMarkdown: "**custom preview**", Status: storage.StatusPublished,
+	}, nil); err != nil {
+		t.Fatalf("create: %v", err)
+	}
+
+	rr := get(t, h, "/")
+	if rr.Code != http.StatusOK {
+		t.Fatalf("status = %d", rr.Code)
+	}
+	body := rr.Body.String()
+	if !strings.Contains(body, "custom preview") {
+		t.Error("home should show the preview content")
+	}
+	if strings.Contains(body, "full body text") {
+		t.Error("home should not show the full body when a preview is set")
+	}
+}
+
 func TestHealthz(t *testing.T) {
 	h, _ := newTestServer(t)
 	rr := get(t, h, "/healthz")

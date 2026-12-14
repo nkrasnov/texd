@@ -72,4 +72,7 @@ var migrations = []migration{
 	{version: 4, statements: []string{
 		`ALTER TABLE visits ADD COLUMN user_agent TEXT NOT NULL DEFAULT '';`,
 	}},
+	{version: 5, statements: []string{
+		`ALTER TABLE articles ADD COLUMN preview_markdown TEXT NOT NULL DEFAULT '';`,
+	}},
 }

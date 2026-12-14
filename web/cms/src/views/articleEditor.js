@@ -1,7 +1,7 @@
 import { api } from '../api.js'
 import { escapeHtml } from '../util.js'
 import { slugify } from '../slug.js'
-import { createEditor } from '../components/editor.js'
+import { createEditor, createSimpleEditor } from '../components/editor.js'
 
 export async function renderArticleEditor(container, params) {
   const id = params.id || ''
@@ -21,7 +21,14 @@ export async function renderArticleEditor(container, params) {
         <select id="category-select"><option value="">No category</option></select>
       </div>
       <div class="tags" id="tags-box"></div>
-      <div id="editor-host"></div>
+      <div class="field">
+        <span class="field-label">Preview (summary shown on the article list)</span>
+        <div id="preview-editor-host" class="preview-editor"></div>
+      </div>
+      <div class="field">
+        <span class="field-label">Content</span>
+        <div id="editor-host"></div>
+      </div>
       <p class="error" id="editor-error" style="display:none"></p>
     </div>`
 
@@ -30,12 +37,14 @@ export async function renderArticleEditor(container, params) {
   const category = container.querySelector('#category-select')
   const tagsBox = container.querySelector('#tags-box')
   const editorHost = container.querySelector('#editor-host')
+  const previewHost = container.querySelector('#preview-editor-host')
   const err = container.querySelector('#editor-error')
   const publishBtn = container.querySelector('#publish-btn')
 
   let status = 'draft'
   let slugTouched = false
   let body = ''
+  let preview = ''
 
   const [categories, tags] = await Promise.all([api('/api/categories'), api('/api/tags')])
 
@@ -53,6 +62,7 @@ export async function renderArticleEditor(container, params) {
     slug.value = a.slug
     slugTouched = true
     body = a.body_markdown
+    preview = a.preview_markdown || ''
     status = a.status
     category.value = a.category_id ?? ''
     const tagIds = (a.tags || []).map((t) => t.id)
@@ -85,6 +95,7 @@ export async function renderArticleEditor(container, params) {
       slug: slug.value,
       title: title.value,
       body_markdown: body,
+      preview_markdown: preview,
       status: s,
       category_id: category.value ? Number(category.value) : null,
       tag_ids: checked,
@@ -105,11 +116,17 @@ export async function renderArticleEditor(container, params) {
   const editor = createEditor(editorHost, body, (md) => {
     body = md
   })
+  const previewEditor = createSimpleEditor(previewHost, preview, (md) => {
+    preview = md
+  })
 
   container.querySelector('#save-draft-btn').addEventListener('click', () => save('draft'))
   publishBtn.addEventListener('click', () => save(status === 'published' ? 'draft' : 'published'))
 
   updatePublishButton()
 
-  return () => editor.destroy()
+  return () => {
+    editor.destroy()
+    previewEditor.destroy()
+  }
 }

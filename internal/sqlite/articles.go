@@ -11,7 +11,7 @@ import (
 
 // articleCols lists the article columns (aliased "a") followed by the LEFT
 // JOINed category columns, matching the order in scanArticle.
-const articleCols = `a.id, a.slug, a.title, a.body_markdown, a.status, a.category_id, a.published_at, a.created_at, a.updated_at`
+const articleCols = `a.id, a.slug, a.title, a.body_markdown, a.preview_markdown, a.status, a.category_id, a.published_at, a.created_at, a.updated_at`
 
 func scanArticle(sc scanner, a *storage.Article) error {
 	var status string
@@ -22,7 +22,7 @@ func scanArticle(sc scanner, a *storage.Article) error {
 	var catSlug, catName, catCreatedAt sql.NullString
 
 	if err := sc.Scan(
-		&a.ID, &a.Slug, &a.Title, &a.BodyMarkdown, &status, &categoryID,
+		&a.ID, &a.Slug, &a.Title, &a.BodyMarkdown, &a.PreviewMarkdown, &status, &categoryID,
 		&publishedAt, &createdAt, &updatedAt,
 		&catID, &catSlug, &catName, &catCreatedAt,
 	); err != nil {
@@ -200,9 +200,9 @@ func (s *Store) CreateArticle(a storage.Article, tagIDs []int64) (storage.Articl
 	}
 
 	res, err := tx.Exec(
-		`INSERT INTO articles (slug, title, body_markdown, status, category_id, published_at, created_at, updated_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-		a.Slug, a.Title, a.BodyMarkdown, string(a.Status), nullInt64(a.CategoryID), nullString(a.PublishedAt), nowStr, nowStr,
+		`INSERT INTO articles (slug, title, body_markdown, preview_markdown, status, category_id, published_at, created_at, updated_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		a.Slug, a.Title, a.BodyMarkdown, a.PreviewMarkdown, string(a.Status), nullInt64(a.CategoryID), nullString(a.PublishedAt), nowStr, nowStr,
 	)
 	if err != nil {
 		return a, err
@@ -245,9 +245,9 @@ func (s *Store) UpdateArticle(a storage.Article, tagIDs []int64) (storage.Articl
 
 	res, err := tx.Exec(
 		`UPDATE articles
-		 SET slug = ?, title = ?, body_markdown = ?, status = ?, category_id = ?, published_at = ?, updated_at = ?
+		 SET slug = ?, title = ?, body_markdown = ?, preview_markdown = ?, status = ?, category_id = ?, published_at = ?, updated_at = ?
 		 WHERE id = ?`,
-		a.Slug, a.Title, a.BodyMarkdown, string(a.Status), nullInt64(a.CategoryID), nullString(a.PublishedAt), nowStr, a.ID,
+		a.Slug, a.Title, a.BodyMarkdown, a.PreviewMarkdown, string(a.Status), nullInt64(a.CategoryID), nullString(a.PublishedAt), nowStr, a.ID,
 	)
 	if err != nil {
 		return a, err

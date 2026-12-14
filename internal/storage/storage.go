@@ -32,17 +32,18 @@ type Admin struct {
 
 // Article is a dated blog post.
 type Article struct {
-	ID           int64         `json:"id"`
-	Slug         string        `json:"slug"`
-	Title        string        `json:"title"`
-	BodyMarkdown string        `json:"body_markdown"`
-	Status       ArticleStatus `json:"status"`
-	CategoryID   *int64        `json:"category_id"`
-	Category     *Category     `json:"category"`
-	Tags         []Tag         `json:"tags"`
-	PublishedAt  *time.Time    `json:"published_at"`
-	CreatedAt    time.Time     `json:"created_at"`
-	UpdatedAt    time.Time     `json:"updated_at"`
+	ID              int64         `json:"id"`
+	Slug            string        `json:"slug"`
+	Title           string        `json:"title"`
+	BodyMarkdown    string        `json:"body_markdown"`
+	PreviewMarkdown string        `json:"preview_markdown"`
+	Status          ArticleStatus `json:"status"`
+	CategoryID      *int64        `json:"category_id"`
+	Category        *Category     `json:"category"`
+	Tags            []Tag         `json:"tags"`
+	PublishedAt     *time.Time    `json:"published_at"`
+	CreatedAt       time.Time     `json:"created_at"`
+	UpdatedAt       time.Time     `json:"updated_at"`
 }
 
 // Category is a single-assignment section an article belongs to.

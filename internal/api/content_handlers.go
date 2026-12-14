@@ -10,12 +10,13 @@ import (
 // --- Articles ---
 
 type articleRequest struct {
-	Slug         string  `json:"slug"`
-	Title        string  `json:"title"`
-	BodyMarkdown string  `json:"body_markdown"`
-	Status       string  `json:"status"`
-	CategoryID   *int64  `json:"category_id"`
-	TagIDs       []int64 `json:"tag_ids"`
+	Slug            string  `json:"slug"`
+	Title           string  `json:"title"`
+	BodyMarkdown    string  `json:"body_markdown"`
+	PreviewMarkdown string  `json:"preview_markdown"`
+	Status          string  `json:"status"`
+	CategoryID      *int64  `json:"category_id"`
+	TagIDs          []int64 `json:"tag_ids"`
 }
 
 func (r articleRequest) toArticle() (storage.Article, []int64, error) {
@@ -30,11 +31,12 @@ func (r articleRequest) toArticle() (storage.Article, []int64, error) {
 		return storage.Article{}, nil, fmt.Errorf("status must be %q or %q", storage.StatusDraft, storage.StatusPublished)
 	}
 	return storage.Article{
-		Slug:         r.Slug,
-		Title:        r.Title,
-		BodyMarkdown: r.BodyMarkdown,
-		Status:       status,
-		CategoryID:   r.CategoryID,
+		Slug:            r.Slug,
+		Title:           r.Title,
+		BodyMarkdown:    r.BodyMarkdown,
+		PreviewMarkdown: r.PreviewMarkdown,
+		Status:          status,
+		CategoryID:      r.CategoryID,
 	}, r.TagIDs, nil
 }
 
