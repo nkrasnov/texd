@@ -98,6 +98,13 @@ type VisitFilter struct {
 	Limit int        // max rows to return; 0 = default
 }
 
+// Subscriber is an email address subscribed to new-article notifications.
+type Subscriber struct {
+	ID        int64     `json:"id"`
+	Email     string    `json:"email"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
 // Store is the persistence interface used by the rest of texd.
 type Store interface {
 	// Admin
@@ -142,6 +149,10 @@ type Store interface {
 	// Visits
 	CreateVisit(v Visit) error
 	ListVisits(f VisitFilter) ([]Visit, error)
+
+	// Subscribers
+	AddSubscriber(email string) (bool, error)
+	ListSubscribers() ([]Subscriber, error)
 
 	Close() error
 }

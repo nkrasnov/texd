@@ -205,3 +205,33 @@ func TestTrackingRecordsVisits(t *testing.T) {
 		t.Errorf("visits = %+v, want exactly one visit to /", visits)
 	}
 }
+
+func TestSubscribe(t *testing.T) {
+	h, store := newTestServer(t)
+
+	// Disabled by default: the subscribe endpoint 404s.
+	rr := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodPost, "/subscribe", strings.NewReader("email=a@example.com"))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	h.ServeHTTP(rr, req)
+	if rr.Code != http.StatusNotFound {
+		t.Fatalf("disabled subscribe status = %d, want 404", rr.Code)
+	}
+
+	if err := store.SetSetting("subscriptions_enabled", "true"); err != nil {
+		t.Fatalf("set setting: %v", err)
+	}
+
+	rr = httptest.NewRecorder()
+	req = httptest.NewRequest(http.MethodPost, "/subscribe", strings.NewReader("email=a@example.com"))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	h.ServeHTTP(rr, req)
+	if rr.Code != http.StatusFound || rr.Header().Get("Location") != "/?subscribed=ok" {
+		t.Fatalf("subscribe = %d %q, want 302 to /?subscribed=ok", rr.Code, rr.Header().Get("Location"))
+	}
+
+	subs, err := store.ListSubscribers()
+	if err != nil || len(subs) != 1 || subs[0].Email != "a@example.com" {
+		t.Fatalf("subscribers = %+v, %v", subs, err)
+	}
+}

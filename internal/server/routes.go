@@ -4,6 +4,8 @@ import (
 	"errors"
 	"html/template"
 	"net/http"
+	"net/mail"
+	"strings"
 
 	"github.com/nkrasnov/texd/internal/storage"
 )
@@ -15,8 +17,10 @@ func (s *Server) handleHome(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	data := homeData{
-		baseData: s.baseData(""),
-		Articles: s.toListItems(articles),
+		baseData:             s.baseData(""),
+		Articles:             s.toListItems(articles),
+		SubscriptionsEnabled: s.setting("subscriptions_enabled", "false") == "true",
+		SubscribeMsg:         subscribeMsg(r.URL.Query().Get("subscribed")),
 	}
 	s.render(w, "home", data)
 }
@@ -139,4 +143,44 @@ func (s *Server) handleAbout(w http.ResponseWriter, r *http.Request) {
 		Contacts: s.contactLinks(),
 	}
 	s.render(w, "about", data)
+}
+
+func (s *Server) handleSubscribe(w http.ResponseWriter, r *http.Request) {
+	if s.setting("subscriptions_enabled", "false") != "true" {
+		s.notFound(w)
+		return
+	}
+	email := strings.TrimSpace(r.FormValue("email"))
+	if !validEmail(email) {
+		http.Redirect(w, r, "/?subscribed=invalid", http.StatusFound)
+		return
+	}
+	created, err := s.store.AddSubscriber(email)
+	if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	if created {
+		http.Redirect(w, r, "/?subscribed=ok", http.StatusFound)
+	} else {
+		http.Redirect(w, r, "/?subscribed=already", http.StatusFound)
+	}
+}
+
+func validEmail(email string) bool {
+	a, err := mail.ParseAddress(email)
+	return err == nil && a.Address == email
+}
+
+func subscribeMsg(code string) string {
+	switch code {
+	case "ok":
+		return "Thanks — you're subscribed!"
+	case "already":
+		return "You're already subscribed."
+	case "invalid":
+		return "Please enter a valid email address."
+	default:
+		return ""
+	}
 }

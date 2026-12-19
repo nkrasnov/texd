@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/nkrasnov/texd/internal/auth"
+	"github.com/nkrasnov/texd/internal/mail"
 	"github.com/nkrasnov/texd/internal/storage"
 )
 
@@ -20,6 +21,8 @@ type Handler struct {
 	secure     bool
 	sessionTTL time.Duration
 	assetsDir  string
+	mailer     *mail.Mailer
+	domain     string
 }
 
 // Config configures the API Handler.
@@ -34,6 +37,12 @@ type Config struct {
 
 	// AssetsDir is where uploaded images are stored.
 	AssetsDir string
+
+	// Mailer delivers subscription notifications; nil disables email.
+	Mailer *mail.Mailer
+
+	// Domain is the canonical base URL, used to build notification links.
+	Domain string
 }
 
 // New returns an API Handler.
@@ -49,6 +58,8 @@ func New(cfg Config) *Handler {
 		secure:     cfg.Secure,
 		sessionTTL: ttl,
 		assetsDir:  cfg.AssetsDir,
+		mailer:     cfg.Mailer,
+		domain:     cfg.Domain,
 	}
 }
 
@@ -87,6 +98,9 @@ func (h *Handler) Register(mux *http.ServeMux) {
 
 	// Visits
 	h.route(mux, "GET /api/visits", h.handleListVisits, false)
+
+	// Subscribers
+	h.route(mux, "GET /api/subscribers", h.handleListSubscribers, false)
 }
 
 // route registers handler wrapped with auth (and CSRF for writes).

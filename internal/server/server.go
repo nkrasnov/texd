@@ -62,6 +62,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /category/{slug}", s.track(s.handleCategory))
 	mux.HandleFunc("GET /tag/{slug}", s.track(s.handleTag))
 	mux.HandleFunc("GET /{slug}", s.track(s.handleSlug))
+	mux.HandleFunc("POST /subscribe", s.handleSubscribe)
 	mux.HandleFunc("GET /feed.xml", s.handleFeed)
 	mux.HandleFunc("GET /healthz", s.handleHealthz)
 
@@ -104,7 +105,9 @@ type tagView struct {
 
 type homeData struct {
 	baseData
-	Articles []listItem
+	Articles             []listItem
+	SubscriptionsEnabled bool
+	SubscribeMsg         string
 }
 
 type articleData struct {

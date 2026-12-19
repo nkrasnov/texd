@@ -106,6 +106,9 @@ func (h *Handler) handleCreateArticle(w http.ResponseWriter, r *http.Request) {
 		writeStoreError(w, err)
 		return
 	}
+	if full.Status == storage.StatusPublished {
+		h.notifySubscribers(full.Title, full.Slug)
+	}
 	writeJSON(w, http.StatusCreated, full)
 }
 
@@ -143,6 +146,9 @@ func (h *Handler) handleUpdateArticle(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeStoreError(w, err)
 		return
+	}
+	if existing.Status != storage.StatusPublished && full.Status == storage.StatusPublished {
+		h.notifySubscribers(full.Title, full.Slug)
 	}
 	writeJSON(w, http.StatusOK, full)
 }

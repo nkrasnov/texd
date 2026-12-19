@@ -13,6 +13,7 @@ import (
 	"github.com/nkrasnov/texd/internal/api"
 	"github.com/nkrasnov/texd/internal/auth"
 	"github.com/nkrasnov/texd/internal/config"
+	"github.com/nkrasnov/texd/internal/mail"
 	"github.com/nkrasnov/texd/internal/render"
 	"github.com/nkrasnov/texd/internal/server"
 	"github.com/nkrasnov/texd/internal/sqlite"
@@ -49,10 +50,13 @@ func Run(cfg config.Config) error {
 	}
 
 	assetsDir := filepath.Join(cfg.DataDir, "assets")
+	mailer := mail.New(cfg.SMTPHost, cfg.SMTPPort, cfg.SMTPUser, cfg.SMTPPass, cfg.SMTPFrom)
 	apiHandler := api.New(api.Config{
 		Store:     store,
 		Secure:    cfg.TLS != config.TLSModeOff,
 		AssetsDir: assetsDir,
+		Mailer:    mailer,
+		Domain:    cfg.Domain,
 	})
 	srv := server.New(server.Config{
 		Store:     store,

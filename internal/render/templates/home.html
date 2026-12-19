@@ -5,4 +5,15 @@
 {{else}}
   <p>No articles yet.</p>
 {{end}}
+{{if .SubscriptionsEnabled}}
+<section class="subscribe">
+  <h2>Subscribe</h2>
+  <p>Get an email when a new article is published.</p>
+  {{if .SubscribeMsg}}<p class="subscribe-msg">{{.SubscribeMsg}}</p>{{end}}
+  <form method="post" action="/subscribe" class="subscribe-form">
+    <input type="email" name="email" placeholder="you@example.com" required />
+    <button type="submit">Subscribe</button>
+  </form>
+</section>
+{{end}}
 {{template "footer" .}}{{end}}

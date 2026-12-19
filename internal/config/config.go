@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 )
 
 // TLS modes accepted by -tls.
@@ -30,6 +31,15 @@ type Config struct {
 	CertDir string
 	// DataDir holds the SQLite database and uploaded assets.
 	DataDir string
+	// SMTPHost, when non-empty, enables email delivery for subscriptions.
+	SMTPHost string
+	// SMTPPort is the SMTP submission port.
+	SMTPPort int
+	// SMTPUser and SMTPPass are optional SMTP credentials.
+	SMTPUser string
+	SMTPPass string
+	// SMTPFrom is the sender address for notification emails.
+	SMTPFrom string
 	// Init creates the database and admin account, prints the generated
 	// password, and exits instead of serving.
 	Init bool
@@ -38,9 +48,10 @@ type Config struct {
 // Defaults returns the default configuration.
 func Defaults() Config {
 	return Config{
-		Addr:    ":8080",
-		TLS:     TLSModeOff,
-		DataDir: "./data",
+		Addr:     ":8080",
+		TLS:      TLSModeOff,
+		DataDir:  "./data",
+		SMTPPort: 587,
 	}
 }
 
@@ -57,6 +68,11 @@ func Parse(args []string) (Config, error) {
 	fs.StringVar(&cfg.TLS, "tls", cfg.TLS, "TLS mode: off, autocert, or manual")
 	fs.StringVar(&cfg.CertDir, "cert-dir", "", "certificate directory (default <data-dir>/certs)")
 	fs.StringVar(&cfg.DataDir, "data-dir", cfg.DataDir, "data directory for the database and assets")
+	fs.StringVar(&cfg.SMTPHost, "smtp-host", cfg.SMTPHost, "SMTP server host (enables subscription email)")
+	fs.IntVar(&cfg.SMTPPort, "smtp-port", cfg.SMTPPort, "SMTP submission port")
+	fs.StringVar(&cfg.SMTPUser, "smtp-user", cfg.SMTPUser, "SMTP username")
+	fs.StringVar(&cfg.SMTPPass, "smtp-pass", cfg.SMTPPass, "SMTP password")
+	fs.StringVar(&cfg.SMTPFrom, "smtp-from", cfg.SMTPFrom, "sender email address")
 	fs.BoolVar(&cfg.Init, "init", false, "initialize (create database + admin) and exit")
 
 	if err := fs.Parse(args); err != nil {
@@ -75,6 +91,11 @@ func Parse(args []string) (Config, error) {
 	applyEnv(&cfg.TLS, "TEXD_TLS", set["tls"])
 	applyEnv(&cfg.CertDir, "TEXD_CERT_DIR", set["cert-dir"])
 	applyEnv(&cfg.DataDir, "TEXD_DATA_DIR", set["data-dir"])
+	applyEnv(&cfg.SMTPHost, "TEXD_SMTP_HOST", set["smtp-host"])
+	applyEnvInt(&cfg.SMTPPort, "TEXD_SMTP_PORT", set["smtp-port"])
+	applyEnv(&cfg.SMTPUser, "TEXD_SMTP_USER", set["smtp-user"])
+	applyEnv(&cfg.SMTPPass, "TEXD_SMTP_PASS", set["smtp-pass"])
+	applyEnv(&cfg.SMTPFrom, "TEXD_SMTP_FROM", set["smtp-from"])
 
 	// CertDir defaults to a directory inside DataDir unless set explicitly.
 	if cfg.CertDir == "" {
@@ -95,6 +116,18 @@ func applyEnv(dst *string, name string, flagSet bool) {
 	}
 	if v, ok := os.LookupEnv(name); ok {
 		*dst = v
+	}
+}
+
+// applyEnvInt is applyEnv for integer settings.
+func applyEnvInt(dst *int, name string, flagSet bool) {
+	if flagSet {
+		return
+	}
+	if v, ok := os.LookupEnv(name); ok {
+		if n, err := strconv.Atoi(v); err == nil {
+			*dst = n
+		}
 	}
 }
 
@@ -134,6 +167,11 @@ flags:
   -tls string       TLS mode: off | autocert | manual (default "off")
   -cert-dir string  certificate directory (default "<data-dir>/certs")
   -data-dir string  data directory for the database and assets (default "./data")
+  -smtp-host string SMTP server host (enables subscription email)
+  -smtp-port int    SMTP submission port (default 587)
+  -smtp-user string SMTP username
+  -smtp-pass string SMTP password
+  -smtp-from string sender email address
   -init             initialize (create database + admin) and exit
 `
 }

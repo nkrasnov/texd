@@ -75,4 +75,11 @@ var migrations = []migration{
 	{version: 5, statements: []string{
 		`ALTER TABLE articles ADD COLUMN preview_markdown TEXT NOT NULL DEFAULT '';`,
 	}},
+	{version: 6, statements: []string{
+		`CREATE TABLE subscribers (
+			id         INTEGER PRIMARY KEY,
+			email      TEXT NOT NULL UNIQUE,
+			created_at TEXT NOT NULL
+		);`,
+	}},
 }

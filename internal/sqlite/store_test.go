@@ -309,3 +309,24 @@ func TestVisitTracking(t *testing.T) {
 		t.Errorf("time filter = %+v, want the visit at +1h", byTime)
 	}
 }
+
+func TestSubscribers(t *testing.T) {
+	s := newTestStore(t)
+
+	created, err := s.AddSubscriber("a@example.com")
+	if err != nil || !created {
+		t.Fatalf("first add = (%v, %v), want (true, nil)", created, err)
+	}
+	created, err = s.AddSubscriber("a@example.com")
+	if err != nil || created {
+		t.Fatalf("duplicate add = (%v, %v), want (false, nil)", created, err)
+	}
+	if _, err := s.AddSubscriber("b@example.com"); err != nil {
+		t.Fatalf("second add: %v", err)
+	}
+
+	subs, err := s.ListSubscribers()
+	if err != nil || len(subs) != 2 {
+		t.Fatalf("ListSubscribers = (%d, %v), want 2", len(subs), err)
+	}
+}
